@@ -1,0 +1,18 @@
+{
+  "id": "./",
+  "name": "KGS Employee Time Clock",
+  "short_name": "KGS Clock",
+  "start_url": "./",
+  "scope": "./",
+  "display": "standalone",
+  "background_color": "#f3f5f1",
+  "theme_color": "#193e2e",
+  "icons": [
+    {
+      "src": "../icon.svg",
+      "sizes": "any",
+      "type": "image/svg+xml",
+      "purpose": "any"
+    }
+  ]
+}
