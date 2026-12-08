@@ -1,7 +1,7 @@
 import {initializeApp} from "https://www.gstatic.com/firebasejs/11.10.0/firebase-app.js";
 import {getAuth,signInWithEmailAndPassword,signOut,onAuthStateChanged,setPersistence,browserLocalPersistence} from "https://www.gstatic.com/firebasejs/11.10.0/firebase-auth.js";
 import {getFirestore,doc,getDocFromServer,getDocsFromServer,collection,query,orderBy,limit,runTransaction,serverTimestamp} from "https://www.gstatic.com/firebasejs/11.10.0/firebase-firestore.js";
-const app=initializeApp({apiKey:"AIzaSyC3ZbCLuXPTNvz8dgkT5LjhHLXCidtnDHQ",authDomain:"kgs-business-hub.firebaseapp.com",projectId:"kgs-business-hub",storageBucket:"kgs-business-hub.firebasestorage.app",messagingSenderId:"575217511679",appId:"1:575217511679:web:3d55e7d01459e458c9f0ca"});
+const app=initializeApp({apiKey:"AIzaSyC3ZbCLuXPTNvz8dgkT5LjhHLXCidtnDHQ",authDomain:"kgs-business-hub.firebaseapp.com",projectId:"kgs-business-hub",storageBucket:"kgs-business-hub.firebasestorage.app",messagingSenderId:"575217511679",appId:"1:575217511679:web:3d55e7d01459e458c9f0ca"},"kgs-employee");
 const auth=getAuth(app),db=getFirestore(app),$=id=>document.getElementById(id);
 let uid=null,active=null,busy=false,generation=0,enabled=false;
 const profile=u=>doc(db,"employees",u),clock=u=>doc(db,"employeeClocks",u),shift=(u,id)=>doc(db,"employeeClocks",u,"shifts",id);
