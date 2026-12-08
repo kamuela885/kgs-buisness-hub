@@ -1,7 +1,7 @@
 import {getStorage,ref,uploadBytes,getBlob} from "https://www.gstatic.com/firebasejs/11.10.0/firebase-storage.js";
 import {initializeApp} from "https://www.gstatic.com/firebasejs/11.10.0/firebase-app.js";
 import {getAuth,signInWithEmailAndPassword,signOut,onAuthStateChanged,inMemoryPersistence,setPersistence} from "https://www.gstatic.com/firebasejs/11.10.0/firebase-auth.js";
-import {getFirestore,doc,getDoc,runTransaction,serverTimestamp} from "https://www.gstatic.com/firebasejs/11.10.0/firebase-firestore.js";
+import {getFirestore,doc,getDoc,getDocsFromServer,collection,setDoc,runTransaction,serverTimestamp} from "https://www.gstatic.com/firebasejs/11.10.0/firebase-firestore.js";
 const app=initializeApp({apiKey:"AIzaSyC3ZbCLuXPTNvz8dgkT5LjhHLXCidtnDHQ",authDomain:"kgs-business-hub.firebaseapp.com",projectId:"kgs-business-hub",storageBucket:"kgs-business-hub.firebasestorage.app",messagingSenderId:"575217511679",appId:"1:575217511679:web:3d55e7d01459e458c9f0ca"});
 const auth=getAuth(app), store=getFirestore(app);
 const el=id=>document.getElementById(id);
@@ -29,3 +29,7 @@ async function persist(manual=false){if(!ready||busy||!auth.currentUser||(!manua
 const storage=getStorage(app);
 window.kgsUploadFile=async file=>{if(!ready||!auth.currentUser)throw Error("Sign in first.");if(file.size>10*1024*1024||!/^application\/pdf$|^image\/(jpeg|png|webp|heic|heif)$/.test(file.type))throw Error("Choose a supported image or PDF under 10 MB.");const uid=auth.currentUser.uid,path="users/"+uid+"/documents/"+crypto.randomUUID();await uploadBytes(ref(storage,path),file,{contentType:file.type});if(auth.currentUser?.uid!==uid)throw Error("Session changed.");return path};
 window.kgsDownloadFile=async path=>{if(!ready||!auth.currentUser||!path.startsWith("users/"+auth.currentUser.uid+"/documents/"))throw Error("Access denied.");return getBlob(ref(storage,path),10*1024*1024)};
+
+async function requireAdmin(){const u=auth.currentUser;if(!ready||!u)throw Error("Sign in first.");const a=await getDoc(doc(store,"kgsAdmin",u.uid));if(!a.exists())throw Error("Owner setup required: create your UID document in kgsAdmin using Firebase Console.");return u.uid}
+window.kgsEmployees=async()=>{const owner=await requireAdmin(),snap=await getDocsFromServer(collection(store,"employees"));const rows=await Promise.all(snap.docs.map(async d=>{const [c,h]=await Promise.all([getDoc(doc(store,"employeeClocks",d.id)),getDocsFromServer(collection(store,"employeeClocks",d.id,"shifts"))]);return {uid:d.id,...d.data(),clock:c.exists()?{...c.data(),start:c.data().start.toMillis()}:null,shifts:h.docs.map(s=>({id:s.id,job:s.data().job,start:s.data().start.toMillis(),end:s.data().end.toMillis()}))}}));if(auth.currentUser?.uid!==owner)throw Error("Session changed.");return rows};
+window.kgsSetEmployee=async(uid,name,active)=>{const owner=await requireAdmin();if(owner===uid)throw Error("Cannot register the owner as an employee.");if(auth.currentUser?.uid!==owner)throw Error("Session changed.");await setDoc(doc(store,"employees",uid),{name,active})};
